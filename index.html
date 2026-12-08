@@ -251,6 +251,40 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
 .warnbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);color:#fcd34d;border-radius:12px;padding:10px 12px;font-size:12px;margin-bottom:10px}
 .foot{display:flex;justify-content:center;margin-top:16px}
 .linkbtn{color:var(--dim);font-size:12px;text-decoration:underline;font-family:var(--mono);padding:8px}
+.sub-h{font-size:12px;font-weight:800;color:var(--text);margin:2px 0 8px;display:flex;justify-content:space-between;gap:8px}
+.sub-h em{font-style:normal;font-family:var(--mono);color:var(--dim);font-weight:600;font-size:11px}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.htdone{display:flex;justify-content:space-between;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px}
+.htdone b{font-family:var(--mono);font-size:18px;color:var(--acc)}
+.fx.goal{animation:goalflash 2.2s ease 3}
+@keyframes goalflash{50%{background:rgba(34,197,94,.22)}}
+.cd{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.cd i{flex:1;height:3px;background:var(--line);border-radius:3px;overflow:hidden;display:block}
+.cd i b{display:block;height:100%;background:var(--green);transition:width 1s linear}
+.ev{display:flex;gap:8px;font-size:12px;padding:4px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border-bottom:0}
+.ev .m{font-family:var(--mono);color:var(--muted);width:44px;flex:none}
+/* RADAR PANELİ */
+.radar{position:fixed;right:0;bottom:calc(82px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:flex-end;pointer-events:none}
+.radar>*{pointer-events:auto}
+.radar-tab{width:46px;padding:10px 0;border-radius:12px 0 0 12px;background:#1a1222;border:1px solid rgba(244,63,94,.5);border-right:0;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--mono);font-size:11px;font-weight:800;box-shadow:-4px 6px 20px rgba(0,0,0,.5)}
+.radar-tab .n{font-size:16px;color:var(--red)}
+.radar-tab.hot{animation:radarhot 1s ease-in-out infinite}
+@keyframes radarhot{50%{box-shadow:0 0 22px rgba(244,63,94,.75);background:#2a1020}}
+.radar-panel{width:min(268px,82vw);max-height:58vh;overflow-y:auto;background:rgba(12,17,28,.97);border:1px solid var(--line2);border-right:0;border-radius:14px 0 0 14px;padding:10px;box-shadow:-6px 10px 30px rgba(0,0,0,.6);display:none}
+.radar.open .radar-panel{display:block}
+.radar-h{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:8px}
+.rd{display:block;width:100%;text-align:left;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);margin-bottom:6px}
+.rd.hot{border-color:rgba(244,63,94,.65);background:rgba(244,63,94,.08)}
+.rd.warm{border-color:rgba(245,158,11,.5)}
+.rd-top{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:700}
+.rd-top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-top .sc{font-family:var(--mono);flex:none}
+.rd-mid{display:flex;align-items:center;gap:6px;margin-top:5px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rd-mid i{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden;display:block}
+.rd-mid i b{display:block;height:100%;border-radius:3px}
+.rd-mid .p{font-weight:800;font-size:13px}
+.up{color:var(--green)}.down{color:var(--red)}
 @media (min-width:560px){.tiles{grid-template-columns:repeat(4,1fr)}.tiles.t3{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -299,7 +333,28 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
         <button class="btn grow" id="btnLive">📡 Canlı Maçları Getir</button>
         <button class="btn ghost sm" id="btnLiveForce" title="Önbelleği atla">⟳</button>
       </div>
-      <input type="search" class="field" id="liveSearch" placeholder="🔎 Lig veya takım ara…">
+      <input type="search" class="field" id="liveSearch" placeholder="🔎 Lig veya takım ara…" style="margin-bottom:8px">
+      <div class="row">
+        <span class="slbl" style="flex:none">Otomatik yenileme</span>
+        <select class="field grow" id="autoSel">
+          <option value="0">Kapalı</option>
+          <option value="60">Her 1 dk (≈60 istek/saat)</option>
+          <option value="120">Her 2 dk (≈30 istek/saat)</option>
+          <option value="180">Her 3 dk (≈20 istek/saat)</option>
+          <option value="300">Her 5 dk (≈12 istek/saat)</option>
+        </select>
+      </div>
+      <div class="cd" id="autoCd" style="margin:8px 0 0"></div>
+      <div class="row" style="margin-top:6px">
+        <label class="toggle grow" style="color:var(--text);font-weight:700"><input type="checkbox" id="radarOn"> 🔥 Hareketli Maç Radarı</label>
+        <select class="field" id="radarTh" style="width:128px;height:38px">
+          <option value="0.45">Alarm %45</option>
+          <option value="0.5">Alarm %50</option>
+          <option value="0.55">Alarm %55</option>
+          <option value="0.65">Alarm %65</option>
+        </select>
+      </div>
+      <div class="note">Radar 20 canlı maçı (öncelikli ligler / arama sonucuna göre) tek istekte izler, son periyottaki şut-korner artışını ölçer ve <b>15 dk içinde gol</b> olasılığı eşiği geçince ya da hızla yükselince sesli + titreşimli uyarı verir. Her yenilemede ≈1 ek istek harcar; diğer sekmelerde de çalışır.</div>
       <div class="info" id="liveInfo">Canlı liste 60 sn önbellekte tutulur; ⟳ önbelleği atlayıp yeni istek atar.</div>
     </div>
     <div id="liveList"></div>
@@ -349,6 +404,11 @@ select.field{appearance:none;-webkit-appearance:none;background-image:linear-gra
     <div class="sheet-body" id="sheetBody"></div>
   </div>
 </div>
+
+<aside class="radar hidden" id="radar">
+  <div class="radar-panel" id="radarPanel"></div>
+  <button class="radar-tab" id="radarTab" aria-label="Radar panelini aç/kapat"><span>🔥</span><span class="n" id="radarN">0</span><span>RADAR</span></button>
+</aside>
 
 <div class="toasts" id="toasts"></div>
 
@@ -708,10 +768,40 @@ function liveModel(s) {
   const pMore = 1 - Math.exp(-L), pStay = Math.exp(-L);
   const shareH = L > 0 ? lH / L : 0.5;
 
-  /* En olası final skorları */
-  const ph = poissonPmf(lH, 6), pa = poissonPmf(lA, 6), fin = [];
-  for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) fin.push({ h: hg + i, a: ag + j, p: ph[i] * pa[j] });
+  /* Maç sonu olası skor dağılımı (mevcut skor + kalan süre Poisson) */
+  const K = 8, ph = poissonPmf(lH, K), pa = poissonPmf(lA, K), fin = [];
+  let f1 = 0, fx = 0, f2 = 0, fo = 0, fb = 0, ftot = 0;
+  for (let i = 0; i <= K; i++) for (let j = 0; j <= K; j++) {
+    const p = ph[i] * pa[j], H = hg + i, A = ag + j;
+    ftot += p; fin.push({ h: H, a: A, p });
+    if (H > A) f1 += p; else if (H === A) fx += p; else f2 += p;
+    if (H + A >= 3) fo += p;
+    if (H > 0 && A > 0) fb += p;
+  }
+  ftot = ftot || 1;
+  fin.forEach(x => { x.p /= ftot; });
   fin.sort((x, y) => y.p - x.p);
+  const finP = { p1: f1 / ftot, px: fx / ftot, p2: f2 / ftot, o25: fo / ftot, btts: fb / ftot };
+
+  /* İlk yarı olası skor: 1. yarıdaysa ilk yarının kalanını (45+~2 dk) ayrıca hesapla */
+  let ht = null;
+  if (s.phase === '1H' && !s.ended) {
+    const R1 = Math.max(47 - m, 0.5);
+    const q1 = rH * R1, q2 = rA * R1;
+    const hp = poissonPmf(q1, 6), ap = poissonPmf(q2, 6), top = [];
+    let h1 = 0, hx = 0, h2 = 0, htot = 0;
+    for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) {
+      const p = hp[i] * ap[j], H = hg + i, A = ag + j;
+      htot += p; top.push({ h: H, a: A, p });
+      if (H > A) h1 += p; else if (H === A) hx += p; else h2 += p;
+    }
+    htot = htot || 1;
+    top.forEach(x => { x.p /= htot; });
+    top.sort((x, y) => y.p - x.p);
+    ht = { done: false, R1, p1: h1 / htot, px: hx / htot, p2: h2 / htot, top: top.slice(0, 3), pGoal: 1 - Math.exp(-(q1 + q2)) };
+  } else if (s.htScore && s.htScore.h != null && s.htScore.a != null) {
+    ht = { done: true, h: s.htScore.h, a: s.htScore.a };
+  }
 
   /* Radar rozetleri */
   const badges = [];
@@ -738,7 +828,7 @@ function liveModel(s) {
     badges.push({ c: 'b-gray', t: '🧊 Kısır Maç', d: shotsT === 0 ? 'Maçta hiç şut yok' : 'İsabetli şut yok' });
   }
   const pressH = xH / mm * 10, pressA = xA / mm * 10; /* Baskı hızı: 10 dk başına xG */
-  return { m, R, total, xH, xA, lH, lA, pMore, pStay, shareH, nextH: pMore * shareH, nextA: pMore * (1 - shareH), fin: fin.slice(0, 3), badges, pressH, pressA };
+  return { m, R, total, xH, xA, lH, lA, pMore, pStay, shareH, nextH: pMore * shareH, nextA: pMore * (1 - shareH), fin: fin.slice(0, 6), finP, ht, badges, pressH, pressA, rH, rA };
 }
 
 /* =========================================================
@@ -780,6 +870,7 @@ function liveResultHTML(M, names, extra) {
   const dHTML = (delta == null || Math.abs(delta) < 0.05) ? '<span class="delta dim">±0.0 puan</span>'
     : `<span class="delta ${delta > 0 ? 'hi' : 'c2'}">${delta > 0 ? '▲ +' : '▼ '}${delta.toFixed(1)} puan</span>`;
   return `
+  ${scoreCardHTML(M, names)}
   <div class="card">
     <div class="sec-h">Kalan Süre Gol Olasılığı <em>${M.R > 0 ? '≈' + Math.round(M.R) + ' dk kaldı · ' + M.total + ' dk bazlı' : 'süre doldu'}</em></div>
     <div class="big">
@@ -804,10 +895,31 @@ function liveResultHTML(M, names, extra) {
   <div class="card">
     <div class="sec-h">Otomatik Radar</div>
     ${badgesHTML(M.badges)}
-  </div>
-  <div class="card">
-    <div class="sec-h">En Olası Final Skorları</div>
-    ${scoresHTML(M.fin, 3)}
+  </div>`;
+}
+
+/* Olası skor kartı: ilk yarı + maç sonu */
+function scoreCardHTML(M, names) {
+  let htHTML = '';
+  if (M.ht && !M.ht.done) {
+    htHTML = `<div class="sub-h">İlk Yarı Olası Sonuç <em>İY bitimine ≈${Math.round(M.ht.R1)} dk</em></div>
+      ${triHTML(M.ht.p1, M.ht.px, M.ht.p2, names)}
+      <div style="margin-top:10px">${scoresHTML(M.ht.top, 3)}</div>
+      <div class="note">İlk yarıda en az 1 gol daha: <b class="${pclass(M.ht.pGoal)}">${pct(M.ht.pGoal)}</b></div>
+      <div class="divider"></div>`;
+  } else if (M.ht && M.ht.done) {
+    htHTML = `<div class="htdone"><span>İlk yarı sonucu</span><b>${M.ht.h} - ${M.ht.a}</b></div><div class="divider"></div>`;
+  }
+  return `<div class="card">
+    <div class="sec-h">Olası Skor Tahmini <em>mevcut skor + kalan süre</em></div>
+    ${htHTML}
+    <div class="sub-h">Maç Sonu Olası Sonuç <em>${M.R > 0 ? '≈' + Math.round(M.R) + ' dk kaldı' : 'bitti'}</em></div>
+    ${triHTML(M.finP.p1, M.finP.px, M.finP.p2, names)}
+    <div style="margin-top:10px">${scoresHTML(M.fin, 6)}</div>
+    <div class="tiles" style="margin-top:8px">
+      ${tileHTML('MS 2.5 Üst', M.finP.o25, '', 'g')}
+      ${tileHTML('MS KG Var', M.finP.btts, '', '')}
+    </div>
   </div>`;
 }
 
@@ -816,7 +928,9 @@ function liveResultHTML(M, names, extra) {
    ========================================================= */
 const state = {
   tab: 'pre', date: dayOffset(0), bulletin: null, fxMap: {}, live: null, liveMap: {},
-  curProbs: null, sheetCtx: null,
+  curProbs: null, sheetCtx: null, liveDetail: null, liveFetchedAt: 0, localTick: 0,
+  auto: { sec: 120, left: 120 },
+  radar: { on: false, th: 0.5, snaps: {}, data: {}, cycle: 0, alerted: {}, busy: false },
   sim: { mode: 'A', hist: [], prev: null, b: { minute: 72, hg: 0, ag: 0, h: { sot: 7, soff: 9, corners: 9, red: 0 }, a: { sot: 1, soff: 3, corners: 2, red: 0 } } }
 };
 
@@ -901,7 +1015,8 @@ function minuteLabel(f) {
 function fxRow(f, live) {
   const hasScore = f.gh != null && f.ga != null;
   const isNS = f.st === 'NS' || f.st === 'TBD';
-  const t = live ? minuteLabel(f) : (isNS || !hasScore ? fmtTime(f) : fmtTime(f));
+  let t = live ? minuteLabel(f) : fmtTime(f);
+  if (live) { const lm = liveMinute(f, state.liveFetchedAt); if (lm.add > 0) t = '≈' + lm.m + "'"; }
   const stBadge = !live && !isNS ? `<span class="fx-st">${esc(ST_TR[f.st] || f.st)}</span>` : '';
   const sc = hasScore && !isNS ? `<span class="fx-sc"><span>${f.gh}</span><span>${f.ga}</span></span>` : '';
   return `<button class="fx" data-fx="${f.id}" data-live="${live ? 1 : 0}"><span class="fx-t ${live ? 'live' : ''}">${esc(t)}</span><span class="fx-teams"><span>${esc(f.h.name)}</span><span>${esc(f.a.name)}</span></span>${stBadge}${sc}<span class="chev">›</span></button>`;
@@ -1076,19 +1191,34 @@ function updateValueMeter() {
 /* =========================================================
    SEKME 2: CANLI
    ========================================================= */
-async function loadLive(force) {
+async function loadLive(force, silent) {
   const btn = $('#btnLive');
   btn.disabled = true;
-  $('#liveList').innerHTML = loaderHTML('Canlı maçlar çekiliyor…');
+  if (!silent || !state.live) $('#liveList').innerHTML = loaderHTML('Canlı maçlar çekiliyor…');
+  const prev = {};
+  (state.live || []).forEach(f => { prev[f.id] = (f.gh == null ? 0 : f.gh) + '-' + (f.ga == null ? 0 : f.ga); });
   try {
     const r = await api('/fixtures', { live: 'all', timezone: TZ }, { slim: slimFixtures, ttl: 60, force: !!force });
     const list = Array.isArray(r.data) ? r.data : [];
     state.live = list;
+    state.liveFetchedAt = Date.now() - r.age * 1000;
+    state.auto.left = state.auto.sec;
     indexFixtures(list, state.liveMap);
-    setInfo('#liveInfo', r.cached ? `✓ Önbellekten (${ageText(r.age)} önce) · ${list.length} canlı maç — kota harcanmadı.` : `✓ API’den çekildi: ${list.length} canlı maç · 1 istek kullanıldı.`, 'ok');
+    /* Gol tespiti: önceki yenilemeye göre skoru değişen maçlar */
+    const changed = [];
+    list.forEach(f => {
+      const now = (f.gh == null ? 0 : f.gh) + '-' + (f.ga == null ? 0 : f.ga);
+      if (prev[f.id] && prev[f.id] !== now) changed.push(f);
+    });
+    setInfo('#liveInfo', r.cached ? `✓ Önbellekten (${ageText(r.age)} önce) · ${list.length} canlı maç — kota harcanmadı.` : `✓ ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} güncellendi: ${list.length} canlı maç · 1 istek.`, 'ok');
     renderLive();
+    changed.forEach(f => {
+      const row = $(`#liveList [data-fx="${f.id}"]`);
+      if (row) row.classList.add('goal');
+      toast(`⚽ GOL! ${f.h.name} ${num(f.gh)}-${num(f.ga)} ${f.a.name}`, 'ok', 6000);
+    });
   } catch (e) {
-    $('#liveList').innerHTML = `<div class="empty"><b>Canlı maçlar yüklenemedi</b>${e.code === 'NO_KEY' ? 'API anahtarı gerekli.' : 'Uyarı mesajını kontrol edin.'}</div>`;
+    if (!silent) $('#liveList').innerHTML = `<div class="empty"><b>Canlı maçlar yüklenemedi</b>${e.code === 'NO_KEY' ? 'API anahtarı gerekli.' : 'Uyarı mesajını kontrol edin.'}</div>`;
   } finally { btn.disabled = false; }
 }
 function renderLive() {
@@ -1099,6 +1229,19 @@ function renderLive() {
   const list = state.live.filter(f => matchFilter(f, q));
   if (!list.length) { box.innerHTML = `<div class="empty"><b>Eşleşen canlı maç yok</b>Arama terimini değiştirin.</div>`; return; }
   renderGroups(box, list, true);
+  updateAutoUI();
+}
+
+/* Dakikayı yenilemeler arasında yerel saatle ilerletir (kota harcamaz) */
+function liveMinute(f, fetchedAt) {
+  if (f.st === 'HT') return { m: 45, add: 0 };
+  if (f.st === 'BT') return { m: 90, add: 0 };
+  const base = num(f.el) + num(f.ex);
+  if (!['1H', '2H', 'ET'].includes(f.st) || !fetchedAt) return { m: base, add: 0 };
+  const add = Math.max(0, Math.floor((Date.now() - fetchedAt) / 60000));
+  const cap = f.st === '1H' ? 52 : f.st === '2H' ? 100 : 125;
+  const m = Math.max(base, Math.min(base + add, cap));
+  return { m, add: m - base };
 }
 
 function parseStats(resp, f) {
@@ -1135,44 +1278,96 @@ function parseStats(resp, f) {
   return out;
 }
 
-async function openLive(id, force) {
-  const f = state.liveMap[id];
-  if (!f) return;
-  state.sheetCtx = { type: 'live', id };
-  openSheet(f.h.name + ' – ' + f.a.name, loaderHTML('Anlık istatistikler çekiliyor…'));
+/* /fixtures?id=X → TEK istekte skor + dakika + istatistik + olaylar */
+function slimFixtureFull(resp) { return slimOneFull(Array.isArray(resp) ? resp[0] : null); }
+function slimOneFull(r) {
+  if (!r) return null;
+  const base = slimFixtures([r])[0];
+  if (!base) return null;
+  const sc = r.score || {};
+  base.ht = { h: numOrNull(sc.halftime && sc.halftime.home), a: numOrNull(sc.halftime && sc.halftime.away) };
+  base.stats = Array.isArray(r.statistics) ? r.statistics : [];
+  base.events = (Array.isArray(r.events) ? r.events : []).filter(e => e && (
+    (e.type === 'Goal' && !/missed/i.test(e.detail || '')) ||
+    (e.type === 'Card' && /red|second yellow/i.test(e.detail || ''))
+  )).map(e => ({
+    min: numOrNull(e.time && e.time.elapsed), ex: numOrNull(e.time && e.time.extra),
+    type: e.type, detail: e.detail || '', team: e.team && e.team.id, player: (e.player && e.player.name) || ''
+  }));
+  return base;
+}
+
+async function openLive(id, force, silent) {
+  const base = state.liveMap[id];
+  if (!base) return;
+  if (!silent) {
+    state.sheetCtx = { type: 'live', id };
+    state.liveDetail = null;
+    openSheet(base.h.name + ' – ' + base.a.name, loaderHTML('Anlık veriler çekiliyor…'));
+  }
   try {
-    const r = await api('/fixtures/statistics', { fixture: id }, { ttl: 60, force: !!force });
-    if (state.sheetCtx.id !== id) return;
-    renderLiveDetail(f, parseStats(r.data, f), r);
+    const prevScore = state.liveDetail && state.liveDetail.id === id ? num(state.liveDetail.f.gh) + '-' + num(state.liveDetail.f.ga) : null;
+    const r = await api('/fixtures', { id }, { ttl: 60, force: !!force, slim: slimFixtureFull });
+    if (!state.sheetCtx || state.sheetCtx.id !== id) return;
+    const f = r.data || null;
+    if (!f) {
+      if (!silent) setSheet(`<div class="empty"><b>Maç verisi bulunamadı</b>Maç bitmiş veya API kapsamı dışında olabilir.</div>`);
+      return;
+    }
+    /* Listedeki kaydı da güncelle (aynı nesne) */
+    Object.assign(state.liveMap[id], { st: f.st, el: f.el, ex: f.ex, gh: f.gh, ga: f.ga });
+    const S = parseStats(f.stats, f);
+    ['h', 'a'].forEach(k => {
+      const tid = k === 'h' ? f.h.id : f.a.id;
+      const evRed = f.events.filter(e => e.type === 'Card' && e.team === tid).length;
+      S[k].red = Math.max(S[k].red, evRed);
+    });
+    state.auto.left = state.auto.sec;
+    state.liveDetail = { id, f, S, fetchedAt: Date.now() - r.age * 1000, cached: r.cached, age: r.age };
+    renderLiveDetail();
+    const nowScore = num(f.gh) + '-' + num(f.ga);
+    if (prevScore && prevScore !== nowScore) toast(`⚽ GOL! ${f.h.name} ${nowScore} ${f.a.name}`, 'ok', 6000);
   } catch (e) {
-    if (state.sheetCtx && state.sheetCtx.id === id)
-      setSheet(`<div class="empty"><b>İstatistik alınamadı</b>${e.code === 'NO_KEY' ? 'API anahtarı gerekli.' : 'Uyarı mesajını kontrol edin.'}</div>`);
+    if (!silent && state.sheetCtx && state.sheetCtx.id === id)
+      setSheet(`<div class="empty"><b>Veri alınamadı</b>${e.code === 'NO_KEY' ? 'API anahtarı gerekli.' : 'Uyarı mesajını kontrol edin.'}</div>`);
   }
 }
 
-function renderLiveDetail(f, S, meta) {
-  let minute;
-  if (f.st === 'HT') minute = 45;
-  else if (f.st === 'BT') minute = 90;
-  else minute = num(f.el) + num(f.ex);
+function renderLiveDetail() {
+  const D = state.liveDetail;
+  if (!D || !state.sheetCtx || state.sheetCtx.id !== D.id) return;
+  const f = D.f, S = D.S;
+  const lm = liveMinute(f, D.fetchedAt);
+  const minute = lm.m;
   const et = ['ET', 'BT', 'P'].includes(f.st) || minute > 100;
   const ended = DONE_ST.includes(f.st) || f.st === 'P';
   const names = [f.h.name, f.a.name];
   const M = liveModel({
-    minute, et, ended, hg: num(f.gh), ag: num(f.ga), names,
+    minute, et, ended, phase: f.st, htScore: f.st === '1H' ? null : (f.st === 'HT' ? { h: num(f.gh), a: num(f.ga) } : f.ht),
+    hg: num(f.gh), ag: num(f.ga), names,
     h: { sot: S.h.sot, soff: S.h.offAll, corners: S.h.corners, red: S.h.red, shots: S.h.shots },
     a: { sot: S.a.sot, soff: S.a.offAll, corners: S.a.corners, red: S.a.red, shots: S.a.shots }
   });
   const apiXG = (S.h.xg != null || S.a.xg != null) ? [num(S.h.xg), num(S.a.xg)] : null;
-  const html = `
+  const minTxt = ['1H', '2H', 'ET'].includes(f.st) ? (lm.add > 0 ? '≈' + minute + "'" : minuteLabel(f)) : minuteLabel(f);
+  const evHTML = f.events.length ? `<div class="card"><div class="sec-h">Maç Olayları</div>${f.events.slice().sort((x, y) => num(x.min) - num(y.min)).map(e => {
+      const side = e.team === f.h.id ? names[0] : names[1];
+      const ic = e.type === 'Goal' ? (/own/i.test(e.detail) ? '⚽ (KK)' : /penalty/i.test(e.detail) ? '⚽ (P)' : '⚽') : '🟥';
+      return `<div class="ev"><span class="m">${num(e.min)}${e.ex ? '+' + e.ex : ''}'</span><span>${ic} ${esc(e.player)} <span class="dim">· ${esc(side)}</span></span></div>`;
+    }).join('')}</div>` : '';
+  const body = $('#sheetBody');
+  const keep = body.scrollTop;
+  setSheet(`
   <div class="match-h">
     <div class="lgname">${esc(f.lg.country ? f.lg.country + ' · ' : '')}${esc(f.lg.name)}</div>
     <div class="teams"><div class="tm l">${esc(f.h.name)}</div><div class="mid">${num(f.gh)} - ${num(f.ga)}</div><div class="tm r">${esc(f.a.name)}</div></div>
-    <div class="meta"><span class="hi">● ${esc(minuteLabel(f))}</span> · ${esc(ST_TR[f.st] || f.st)} · ${meta.cached ? 'önbellek (' + ageText(meta.age) + ' önce)' : '1 istek kullanıldı'}</div>
+    <div class="meta"><span class="hi">● ${esc(minTxt)}</span> · ${esc(ST_TR[f.st] || f.st)} · veri ${ageText((Date.now() - D.fetchedAt) / 1000)} önce</div>
   </div>
-  <div class="row" style="margin-bottom:10px"><button class="btn ghost" data-action="live-refresh">⟳ İstatistikleri Yenile (1 istek)</button></div>
-  ${S.available ? '' : '<div class="warnbox">⚠ Bu lig/maç için API anlık istatistik sağlamıyor. Hesaplama yalnızca dakika, skor ve lig taban gol hızıyla yapıldı.</div>'}
+  <div class="cd" data-countdown="1"></div>
+  <div class="row" style="margin-bottom:10px"><button class="btn ghost" data-action="live-refresh">⟳ Şimdi Yenile (1 istek)</button></div>
+  ${S.available ? '' : '<div class="warnbox">⚠ Bu lig/maç için API anlık istatistik sağlamıyor. Hesaplama dakika, skor ve lig taban gol hızıyla yapıldı.</div>'}
   ${liveResultHTML(M, names, { apiXG })}
+  ${evHTML}
   <div class="card">
     <div class="sec-h">Anlık İstatistikler</div>
     ${cmpRow('İsabetli şut', S.h.sot, S.a.sot)}
@@ -1184,8 +1379,183 @@ function renderLiveDetail(f, S, meta) {
     ${cmpRow('Sarı kart', S.h.yellow, S.a.yellow)}
     ${cmpRow('Kırmızı kart', S.h.red, S.a.red)}
   </div>
-  <div class="note" style="text-align:center">Model: kalan süre (${M.total} dk bazlı) × [lig taban hızı ↔ gözlenen xG baskı hızı] · skor durumu ve kırmızı kart düzeltmeli Poisson.</div>`;
-  setSheet(html);
+  <div class="note" style="text-align:center">Model: kalan süre (${M.total} dk bazlı) × [lig taban hızı ↔ gözlenen xG baskı hızı] · skor durumu ve kırmızı kart düzeltmeli Poisson. Dakika, yenilemeler arasında yerel saatle ilerletilir.</div>`);
+  body.scrollTop = keep;
+  updateAutoUI();
+}
+
+/* =========================================================
+   OTOMATİK YENİLEME (kota dostu)
+   ========================================================= */
+const LS_AUTO = 'pat_auto_sec';
+function autoActiveTarget() {
+  if (state.sheetCtx && state.sheetCtx.type === 'live' && state.liveDetail) return 'detail';
+  if (state.radar.on) return 'radar';
+  if (state.tab === 'live' && state.live && !state.sheetCtx) return 'list';
+  return null;
+}
+function updateAutoUI() {
+  const a = state.auto;
+  const target = autoActiveTarget();
+  let html;
+  if (!a.sec) html = '<span>⏸ Otomatik yenileme kapalı</span>';
+  else if (document.hidden) html = '<span>⏸ Uygulama arka planda — duraklatıldı</span>';
+  else if (!target) html = `<span>⏸ Her ${a.sec / 60} dk · canlı liste ya da maç açılınca başlar</span>`;
+  else {
+    const mm = Math.floor(a.left / 60), ss = String(a.left % 60).padStart(2, '0');
+    const w = (1 - a.left / a.sec) * 100;
+    html = `<span>⟳ ${mm}:${ss}</span><i><b style="width:${w.toFixed(1)}%"></b></i><span>${target === 'detail' ? 'maç' + (state.radar.on ? '+radar' : '') : target === 'radar' ? 'radar' : 'liste'}</span>`;
+  }
+  $$('#autoCd, [data-countdown]').forEach(el => { el.innerHTML = html; });
+}
+function doAutoRefresh() {
+  const c = getCounter();
+  const lim = num(c.limit) || DAILY_LIMIT;
+  if (c.count >= lim - 2) {
+    state.auto.sec = 0; $('#autoSel').value = '0'; lsSet(LS_AUTO, '0');
+    toast('Günlük kota bitmek üzere — otomatik yenileme kapatıldı.', 'warn', 6000);
+    return;
+  }
+  const target = autoActiveTarget();
+  if (state.radar.on) radarRefresh();
+  if (target === 'detail') openLive(state.sheetCtx.id, true, true);
+  else if (target === 'list') loadLive(true, true);
+}
+function tick() {
+  const a = state.auto;
+  const target = autoActiveTarget();
+  if (a.sec > 0 && target && !document.hidden) {
+    a.left--;
+    if (a.left <= 0) { a.left = a.sec; doAutoRefresh(); }
+  }
+  /* Kota harcamadan her 30 sn'de dakikayı ve modeli yerelde güncelle */
+  state.localTick = (state.localTick || 0) + 1;
+  if (state.localTick % 30 === 0) {
+    if (target === 'detail') renderLiveDetail();
+    else if (state.tab === 'live' && state.live && document.activeElement !== $('#liveSearch')) renderLive();
+  }
+  updateAutoUI();
+}
+
+
+/* =========================================================
+   HAREKETLİ MAÇ RADARI
+   ========================================================= */
+const LS_RADAR = 'pat_radar_on', LS_RTH = 'pat_radar_th';
+let audioCtx = null;
+function beep() {
+  try {
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.4);
+  } catch (e) { /* ses desteklenmiyor */ }
+}
+function radarWatchList() {
+  if (!state.live) return [];
+  const q = $('#liveSearch').value.trim().toLocaleLowerCase('tr');
+  const act = state.live.filter(f => ['1H', 'HT', '2H', 'ET', 'BT', 'LIVE'].includes(f.st) && matchFilter(f, q));
+  return groupFixtures(act).reduce((a, g) => a.concat(g.items), []).slice(0, 20);
+}
+function radarEval(f, now) {
+  const S = parseStats(f.stats, f);
+  ['h', 'a'].forEach(k => {
+    const tid = k === 'h' ? f.h.id : f.a.id;
+    S[k].red = Math.max(S[k].red, (f.events || []).filter(e => e.type === 'Card' && e.team === tid).length);
+  });
+  const lm = f.st === 'HT' ? 45 : f.st === 'BT' ? 90 : num(f.el) + num(f.ex);
+  const hT = { sot: S.h.sot, soff: S.h.offAll, corners: S.h.corners, red: S.h.red, shots: S.h.shots };
+  const aT = { sot: S.a.sot, soff: S.a.offAll, corners: S.a.corners, red: S.a.red, shots: S.a.shots };
+  const M = liveModel({ minute: lm, et: ['ET', 'BT'].includes(f.st), ended: false, phase: f.st, hg: num(f.gh), ag: num(f.ga), names: [f.h.name, f.a.name], h: hT, a: aT });
+  const xH = syntheticXG(hT), xA = syntheticXG(aT);
+  const prev = state.radar.snaps[f.id];
+  let rH = M.rH, rA = M.rA, recent = null;
+  if (prev && lm > prev.m) {
+    /* Momentum: son yenilemeden bu yana üretilen xG hızı (%40 ağırlık) */
+    const dt = lm - prev.m;
+    const dH = Math.min(0.08, Math.max(0, xH - prev.xH) / dt), dA = Math.min(0.08, Math.max(0, xA - prev.xA) / dt);
+    const w = 0.4 * Math.min(dt / 4, 1); /* kısa aralıklarda gürültüyü azalt; ani patlamayı sınırla */
+    rH = (1 - w) * rH + w * dH; rA = (1 - w) * rA + w * dA;
+    recent = { sot: (hT.sot + aT.sot) - prev.sot, cor: (hT.corners + aT.corners) - prev.cor, dt };
+  }
+  const win = f.st === 'HT' ? 15 : Math.min(15, M.R);
+  const p15 = 1 - Math.exp(-(rH + rA) * win);
+  const old = state.radar.data[f.id];
+  state.radar.snaps[f.id] = { m: lm, xH, xA, sot: hT.sot + aT.sot, cor: hT.corners + aT.corners, t: now };
+  return { f, m: lm, p15, delta: old ? p15 - old.p15 : 0, side: rH >= rA ? f.h.name : f.a.name, recent, badges: M.badges };
+}
+function radarAlert(d, reason) {
+  const a = state.radar.alerted[d.f.id];
+  const now = Date.now();
+  if (a && now - a.t < 10 * 60000 && d.p15 < a.p + 0.1) return; /* 10 dk içinde tekrar uyarma (çok daha yükselmedikçe) */
+  state.radar.alerted[d.f.id] = { t: now, p: d.p15 };
+  const rec = d.recent && (d.recent.sot > 0 || d.recent.cor > 0) ? ` · son ${d.recent.dt} dk: ${d.recent.sot} isabetli şut, ${d.recent.cor} korner` : '';
+  toast(`🔥 HAREKETLİ: ${d.f.h.name} ${num(d.f.gh)}-${num(d.f.ga)} ${d.f.a.name} (${d.m}') · 15 dk içinde gol %${(d.p15 * 100).toFixed(0)} ${reason}${rec} · baskı: ${d.side}`, 'err', 9000);
+  try { if (navigator.vibrate) navigator.vibrate([180, 80, 180]); } catch (e) { /* yoksay */ }
+  beep();
+  const tab = $('#radarTab'); tab.classList.add('hot'); setTimeout(() => tab.classList.remove('hot'), 8000);
+}
+async function radarRefresh() {
+  if (!state.radar.on || state.radar.busy) return;
+  state.radar.busy = true;
+  try {
+    if (!state.live || state.radar.cycle % 5 === 0) await loadLive(true, true); /* her 5 turda yeni başlayan maçları keşfet */
+    state.radar.cycle++;
+    const watch = radarWatchList();
+    if (!watch.length) { renderRadar(); return; }
+    const r = await api('/fixtures', { ids: watch.map(f => f.id).join('-') }, { force: true, slim: resp => (Array.isArray(resp) ? resp : []).map(slimOneFull).filter(Boolean) });
+    const now = Date.now();
+    state.liveFetchedAt = now;
+    (r.data || []).forEach(f => {
+      const ref = state.liveMap[f.id];
+      if (ref) {
+        const before = num(ref.gh) + '-' + num(ref.ga), after = num(f.gh) + '-' + num(f.ga);
+        if (before !== after) toast(`⚽ GOL! ${f.h.name} ${after} ${f.a.name}`, 'ok', 6000);
+        Object.assign(ref, { st: f.st, el: f.el, ex: f.ex, gh: f.gh, ga: f.ga });
+      }
+      if (['FT', 'AET', 'PEN', 'P'].includes(f.st)) { delete state.radar.data[f.id]; return; }
+      const d = radarEval(f, now);
+      state.radar.data[f.id] = d;
+      if (d.p15 >= state.radar.th) radarAlert(d, '(eşik üstü)');
+      else if (d.delta >= 0.1 && d.p15 >= 0.3) radarAlert(d, `(▲${(d.delta * 100).toFixed(0)} puan)`);
+    });
+    renderRadar();
+    if (state.tab === 'live' && !state.sheetCtx) renderLive();
+  } catch (e) { /* API uyarısı zaten gösterildi */ }
+  finally { state.radar.busy = false; }
+}
+function renderRadar() {
+  const box = $('#radar');
+  box.classList.toggle('hidden', !state.radar.on);
+  if (!state.radar.on) return;
+  const list = Object.values(state.radar.data).sort((a, b) => b.p15 - a.p15);
+  const th = state.radar.th;
+  $('#radarN').textContent = list.filter(d => d.p15 >= th).length;
+  const col = p => p >= th ? 'var(--red)' : p >= th - 0.1 ? 'var(--amber)' : 'var(--acc)';
+  $('#radarPanel').innerHTML = `<div class="radar-h"><span>15 DK GOL OLASILIĞI</span><span>${list.length} maç</span></div>` + (list.length ? list.map(d => `
+    <button class="rd ${d.p15 >= th ? 'hot' : d.p15 >= th - 0.1 ? 'warm' : ''}" data-rfx="${d.f.id}">
+      <div class="rd-top"><span class="nm">${esc(d.f.h.name)} – ${esc(d.f.a.name)}</span><span class="sc">${num(d.f.gh)}-${num(d.f.ga)}</span></div>
+      <div class="rd-mid"><span>${d.m}'</span><i><b style="width:${(d.p15 * 100).toFixed(0)}%;background:${col(d.p15)}"></b></i><span class="p" style="color:${col(d.p15)}">%${(d.p15 * 100).toFixed(0)}</span>${Math.abs(d.delta) >= 0.01 ? `<span class="${d.delta > 0 ? 'up' : 'down'}">${d.delta > 0 ? '▲' : '▼'}${Math.abs(d.delta * 100).toFixed(0)}</span>` : ''}</div>
+    </button>`).join('') : '<div class="note">İlk tarama bekleniyor…</div>');
+}
+function setRadar(on) {
+  state.radar.on = on;
+  lsSet(LS_RADAR, on ? '1' : '0');
+  $('#radarOn').checked = on;
+  if (on) {
+    try { if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); } catch (e) { audioCtx = null; }
+    if (!state.auto.sec) { state.auto.sec = 120; $('#autoSel').value = '120'; lsSet(LS_AUTO, '120'); toast('Radar için otomatik yenileme 2 dk olarak açıldı.', 'ok'); }
+    state.auto.left = state.auto.sec;
+    $('#radar').classList.add('open');
+    renderRadar();
+    if (getKey()) radarRefresh();
+  } else {
+    renderRadar();
+  }
+  updateAutoUI();
 }
 
 /* =========================================================
@@ -1271,7 +1641,7 @@ function renderSimB() {
 function computeSimB(trackDelta) {
   const b = state.sim.b;
   const names = simNames();
-  const M = liveModel({ minute: b.minute, et: false, ended: false, hg: b.hg, ag: b.ag, names, h: b.h, a: b.a });
+  const M = liveModel({ minute: b.minute, et: false, ended: false, phase: b.minute <= 45 ? '1H' : '2H', hg: b.hg, ag: b.ag, names, h: b.h, a: b.a });
   const val = M.pMore * 100;
   const delta = trackDelta && state.sim.prev != null ? val - state.sim.prev : null;
   state.sim.prev = val;
@@ -1381,6 +1751,29 @@ function init() {
   $('#sheetBody').addEventListener('input', e => { if (e.target.id === 'vmOdd') updateValueMeter(); });
   $('#sheetBody').addEventListener('change', e => { if (e.target.id === 'vmMarket') updateValueMeter(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+  /* Otomatik yenileme */
+  const saved = lsGet(LS_AUTO);
+  state.auto.sec = saved === null ? 120 : num(saved);
+  if (![0, 60, 120, 180, 300].includes(state.auto.sec)) state.auto.sec = 120;
+  state.auto.left = state.auto.sec;
+  $('#autoSel').value = String(state.auto.sec);
+  $('#autoSel').addEventListener('change', e => {
+    state.auto.sec = num(e.target.value); state.auto.left = state.auto.sec;
+    lsSet(LS_AUTO, String(state.auto.sec)); updateAutoUI();
+    if (state.auto.sec) toast('Otomatik yenileme: her ' + (state.auto.sec / 60) + ' dk. Uygulama arka plandayken duraklar.', 'ok', 3500);
+  });
+  document.addEventListener('visibilitychange', updateAutoUI);
+  /* Radar */
+  const th = numOrNull(lsGet(LS_RTH));
+  if (th && th > 0 && th < 1) state.radar.th = th;
+  $('#radarTh').value = String(state.radar.th);
+  $('#radarTh').addEventListener('change', e => { state.radar.th = num(e.target.value) || 0.5; lsSet(LS_RTH, String(state.radar.th)); state.radar.alerted = {}; renderRadar(); });
+  $('#radarOn').addEventListener('change', e => setRadar(e.target.checked));
+  $('#radarTab').addEventListener('click', () => $('#radar').classList.toggle('open'));
+  $('#radarPanel').addEventListener('click', e => { const b = e.target.closest('[data-rfx]'); if (b) { $('#radar').classList.remove('open'); openLive(num(b.dataset.rfx)); } });
+  if (lsGet(LS_RADAR) === '1') { state.radar.on = true; $('#radarOn').checked = true; renderRadar(); }
+  setInterval(tick, 1000);
 
   /* Başlangıç durumu */
   setDate(dayOffset(0), '0');
